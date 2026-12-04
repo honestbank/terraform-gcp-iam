@@ -1,9 +1,11 @@
 variable "google_credentials" {
   description = "GCP Service Account JSON keyfile contents."
+  type        = string
 }
 
 variable "google_region" {
   description = "GCP region to use."
+  type        = string
 }
 
 provider "google" {
