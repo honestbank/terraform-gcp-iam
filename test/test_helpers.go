@@ -10,14 +10,14 @@ import (
 
 // Define credentials, project, etc at package level for reuse throughout tests and helpers
 var envVars = map[string]string{
-	"terratestGoogleCredentials":         "TERRATEST_GOOGLE_CREDENTIALS",
-	"terratestGoogleProjectCompute":      "TERRATEST_GOOGLE_PROJECT_COMPUTE",
 	"terratestGoogleProjectStorage":      "TERRATEST_GOOGLE_PROJECT_STORAGE",
 	"terratestGoogleExtraFolderId":       "TERRATEST_GOOGLE_EXTRA_FOLDER_ID",
 	"terratestGoogleProjectInsideFolder": "TERRATEST_GOOGLE_PROJECT_INSIDE_FOLDER",
 }
-var terratestGoogleCredentials = os.Getenv(envVars["terratestGoogleCredentials"])
-var terratestGoogleProjectCompute = os.Getenv(envVars["terratestGoogleProjectCompute"])
+
+// GOOGLE_CREDENTIALS is set by the terratest workflow. compute-df9f is a project in the terraform automated testing folder.
+var terratestGoogleCredentials = os.Getenv("GOOGLE_CREDENTIALS")
+var terratestGoogleProjectCompute = "compute-df9f"
 var terratestGoogleProjectStorage = os.Getenv(envVars["terratestGoogleProjectStorage"])
 var terratestGoogleExtraFolderId = os.Getenv(envVars["terratestGoogleExtraFolderId"])
 var terratestGoogleProjectInsideFolder = os.Getenv(envVars["terratestGoogleProjectInsideFolder"])
