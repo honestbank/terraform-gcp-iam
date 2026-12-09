@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"cloud.google.com/go/storage"
+	"github.com/gruntwork-io/terratest/modules/logger"
 	"github.com/gruntwork-io/terratest/modules/random"
 	"github.com/gruntwork-io/terratest/modules/terraform"
 	test_structure "github.com/gruntwork-io/terratest/modules/test-structure"
@@ -43,10 +44,13 @@ func TestServiceAccountWithKeysExample(t *testing.T) {
 		terraformOptions = &terraform.Options{
 			TerraformDir: tempTestDir,
 			Vars: map[string]interface{}{
-				"account_id":         "terraform-test-" + runId,
-				"project_id":         terratestGoogleProjectCompute,
-				"google_credentials": terratestGoogleCredentials,
-				"google_region":      "asia-southeast2",
+				"account_id":    "terraform-test-" + runId,
+				"project_id":    terratestGoogleProjectCompute,
+				"google_region": "asia-southeast2",
+			},
+			// Passed as TF_VAR_* so the key never appears in logged command lines.
+			EnvVars: map[string]string{
+				"TF_VAR_google_credentials": terratestGoogleCredentials,
 			},
 		}
 	})
@@ -56,7 +60,10 @@ func TestServiceAccountWithKeysExample(t *testing.T) {
 	})
 
 	test_structure.RunTestStage(t, exampleModuleName+"_result_assertions", func() {
-		keys := terraform.OutputMap(t, terraformOptions, "keys")
+		// Read the generated keys without logging them: this repository's Actions logs are public.
+		quietOptions := *terraformOptions
+		quietOptions.Logger = logger.Discard
+		keys := terraform.OutputMap(t, &quietOptions, "keys")
 
 		for keyName, keySecret := range keys {
 			creds, err := google.CredentialsFromJSON(ctx, []byte(keySecret), storageApi.CloudPlatformScope)
